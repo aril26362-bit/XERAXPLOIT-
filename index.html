@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XERAXPLOIT — XeraxStudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#1a1724;--bg2:#1c1926;--card:#292438;--card2:#322c44;
+    --border:#4a4363;--text:#ffffff;--muted:#9e98b3;
+    --yellow:#ffd93d;--pink:#ff4d8d;--cyan:#4dd0e1;
+    --green:#00d68f;--blue:#3b82f6;--wa:#25d366;--tt:#25f4ee;
+    --purple:#a78bfa;--orange:#ff9f43;
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:100px;position:relative}
+
+  /* LOGIN */
+  .login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .4s ease}
+  .login-screen.hidden{display:none}
+  .login-card{width:100%;max-width:400px;background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--border);border-radius:24px;padding:32px 28px;position:relative;overflow:hidden;text-align:center}
+  .login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--blue))}
+  .login-logo{width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--pink),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:900;font-style:italic;color:#000;margin:0 auto 16px;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--pink),0 8px 40px rgba(255,77,141,.5)}
+  .login-title{font-size:1.4rem;font-weight:900;font-style:italic;margin-bottom:6px}
+  .login-title span{color:var(--pink)}
+  .login-sub{color:var(--muted);font-size:.82rem;margin-bottom:24px;line-height:1.5}
+  .login-input-wrap{position:relative;margin-bottom:14px}
+  .login-input-wrap input{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--border);background:var(--card2);color:var(--text);font-size:1rem;font-weight:700;outline:none;font-family:inherit;text-align:center;letter-spacing:.5px;transition:.2s}
+  .login-input-wrap input:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,77,141,.15)}
+  .login-input-wrap input::placeholder{color:#55556a;font-weight:500;letter-spacing:0;text-align:center}
+  .login-btn{width:100%;padding:15px 24px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-weight:900;font-size:.95rem;cursor:pointer;transition:.25s}
+  .login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,77,141,.45)}
+  .login-status{margin-top:12px;font-size:.8rem;font-weight:700;min-height:20px}
+  .login-status.err{color:#ff9a9a}
+  .login-status.ok{color:var(--green)}
+
+  /* TOP BAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+  .topbar-left{display:flex;align-items:center;gap:12px}
+  .menu-btn{width:44px;height:44px;border-radius:14px;background:#201c2e;border:1.5px solid #3d3652;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;padding:0}
+  .menu-btn:hover{border-color:var(--pink);background:#2a243d}
+  .menu-btn svg{width:22px;height:22px;display:block}
+  .menu-btn svg line{stroke:#ffffff;stroke-width:2.6;stroke-linecap:round}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;font-style:italic}
+  .brand-logo{width:38px;height:38px;border-radius:10px;background:var(--yellow);color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;overflow:hidden;border:1.5px solid var(--border);flex-shrink:0}
+  .brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand-name{letter-spacing:.3px}
+  .brand-name span{color:var(--pink)}
+
+  .topbar-right{display:flex;align-items:center;gap:10px}
+  .user-chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:50px;background:var(--card);border:1.5px solid var(--border);cursor:pointer;transition:.25s}
+  .user-chip:hover{border-color:var(--pink);transform:scale(1.03)}
+  .user-chip-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-weight:900;font-size:.85rem;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+  .user-chip-avatar.owner{background:linear-gradient(135deg,var(--yellow),var(--orange))}
+  .user-chip-avatar.admin{background:linear-gradient(135deg,var(--blue),var(--cyan))}
+  .user-chip-avatar .role-mini{position:absolute;bottom:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:var(--bg2);border:1.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:900}
+  .user-chip-avatar.owner .role-mini{color:var(--yellow)}
+  .user-chip-avatar.admin .role-mini{color:var(--cyan)}
+  .user-chip-info{display:flex;flex-direction:column;line-height:1.1}
+  .user-chip-nick{font-size:.78rem;font-weight:900}
+  .user-chip-role{font-size:.58rem;font-weight:900;letter-spacing:.6px;text-transform:uppercase}
+  .user-chip-role.owner{color:var(--yellow)}
+  .user-chip-role.admin{color:var(--cyan)}
+  .user-chip-role.user{color:var(--muted)}
+
+  .container{max-width:600px;margin:0 auto;padding:20px 18px}
+  .page{display:none;animation:fadeIn .35s ease}
+  .page.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* EXPLORE */
+  .hero-title{font-size:1.85rem;font-weight:900;line-height:1.15;margin-bottom:18px}
+  .hero-title .italic{font-style:italic;color:var(--pink)}
+  .stats-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .stat-pill{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:24px;background:var(--card);border:1.5px solid var(--border);font-weight:700;font-size:.82rem}
+  .search-row{display:flex;gap:10px;margin-bottom:14px}
+  .search-box{flex:1;position:relative}
+  .search-box input{width:100%;padding:14px 16px 14px 44px;border-radius:16px;border:2px solid var(--pink);background:var(--card);color:var(--text);font-size:.9rem;outline:none;font-weight:600}
+  .search-box input::placeholder{color:var(--muted)}
+  .search-box .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--pink);font-size:1rem}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .chip{padding:9px 16px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s;white-space:nowrap}
+  .chip.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .section-header h2{font-size:1.15rem;font-weight:800;font-style:italic}
+  .section-header .count{color:var(--muted);font-size:.82rem;font-weight:600}
+  .tool-card{background:var(--card);border:2px solid var(--border);border-radius:22px;padding:18px;margin-bottom:16px;transition:.3s}
+  .tool-card:hover{border-color:var(--pink);transform:translateY(-2px)}
+  .tool-card-head{display:flex;align-items:flex-start;gap:14px}
+  .tool-icon-big{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;font-style:italic;flex-shrink:0;overflow:hidden;box-shadow:0 4px 20px rgba(255,77,141,.3)}
+  .tool-icon-big img{width:100%;height:100%;object-fit:cover;display:block}
+  .tool-card-info{flex:1;min-width:0}
+  .tool-card-title{font-size:1rem;font-weight:900;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px}
+  .tool-card-author{color:var(--pink);font-size:.82rem;font-weight:700;margin-bottom:6px}
+  .tool-card-meta{display:flex;gap:8px;align-items:center;font-size:.75rem;color:var(--muted);font-weight:600;flex-wrap:wrap}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+  .install-btn{padding:10px 20px;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-weight:900;font-size:.8rem;border:none;cursor:pointer;text-transform:uppercase;text-decoration:none;display:inline-block;flex-shrink:0;transition:.25s}
+  .install-btn:hover{transform:scale(1.05);box-shadow:0 6px 20px rgba(255,77,141,.4)}
+
+  /* PROFILE */
+  .profile-hero{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--border);border-radius:24px;padding:30px 24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+  .profile-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--blue))}
+  .profile-hero.owner{border-color:var(--yellow);box-shadow:0 8px 30px rgba(255,217,61,.15)}
+  .profile-hero.owner::before{background:linear-gradient(90deg,var(--yellow),var(--orange),var(--pink))}
+  .profile-hero.admin{border-color:var(--cyan);box-shadow:0 8px 30px rgba(77,208,225,.15)}
+  .profile-hero.admin::before{background:linear-gradient(90deg,var(--blue),var(--cyan),var(--pink))}
+
+  .profile-avatar-big{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-size:2.5rem;font-weight:900;font-style:italic;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;position:relative;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--pink),0 8px 40px rgba(255,77,141,.5);cursor:pointer}
+  .profile-avatar-big.owner{background:linear-gradient(135deg,var(--yellow),var(--orange));box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--yellow),0 8px 40px rgba(255,217,61,.6)}
+  .profile-avatar-big.admin{background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--blue),0 8px 40px rgba(59,130,246,.6)}
+  .profile-avatar-big .role-logo{position:absolute;bottom:-4px;right:-4px;width:38px;height:38px;border-radius:50%;background:var(--card);border:3px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .profile-avatar-big.owner .role-logo{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000}
+  .profile-avatar-big.admin .role-logo{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+
+  .profile-nick{font-size:1.5rem;font-weight:900;font-style:italic;margin-bottom:8px}
+  .profile-role-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:900;letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
+  .profile-role-pill.owner{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000}
+  .profile-role-pill.admin{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#000}
+  .profile-role-pill.user{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+  .profile-since{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:4px}
+
+  /* COMING SOON AI */
+  .locked-page{display:none;animation:fadeIn .35s ease}
+  .locked-page.active{display:block}
+  .lock-card{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--border);border-radius:24px;padding:34px 24px;text-align:center;position:relative;overflow:hidden;margin-bottom:16px}
+  .lock-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--blue))}
+  .lock-icon{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:900;font-style:italic;color:#000;margin:0 auto 18px;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--pink),0 8px 40px rgba(255,77,141,.5);animation:pulseLock 2.5s ease-in-out infinite}
+  @keyframes pulseLock{0%,100%{box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--pink),0 8px 40px rgba(255,77,141,.5)}50%{box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--cyan),0 8px 50px rgba(255,77,141,.7)}}
+  .lock-title{font-size:1.5rem;font-weight:900;font-style:italic;margin-bottom:8px}
+  .lock-title span{color:var(--pink)}
+  .lock-desc{color:var(--muted);font-size:.85rem;line-height:1.6;margin-bottom:20px}
+  .lock-date-badge{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:16px;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-weight:900;font-size:.95rem;margin-bottom:10px;box-shadow:0 8px 25px rgba(255,77,141,.4)}
+  .lock-date-badge .icon{font-size:1.2rem}
+  .lock-date-sub{font-size:.78rem;color:var(--muted);font-weight:600;margin-top:6px}
+
+  .countdown-box{background:rgba(0,0,0,.35);border:1.5px solid var(--border);border-radius:18px;padding:18px 14px;margin-top:22px}
+  .countdown-label{font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+  .countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .cd-item{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 4px;text-align:center}
+  .cd-num{font-size:1.4rem;font-weight:900;color:var(--pink);line-height:1;font-variant-numeric:tabular-nums}
+  .cd-label{font-size:.62rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-top:4px}
+
+  /* API FORM — NETRAL */
+  .api-form-page{display:none;animation:fadeIn .35s ease}
+  .api-form-page.active{display:block}
+  .api-form{background:var(--card);border:2px solid var(--border);border-radius:24px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden}
+  .api-form::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),var(--cyan),var(--blue))}
+  .api-form h3{font-size:1.15rem;font-weight:900;font-style:italic;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .api-form .sub{font-size:.8rem;color:var(--muted);margin-bottom:20px;line-height:1.6}
+
+  .provider-select{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+  .provider-btn{padding:14px 8px;border-radius:16px;border:2px solid var(--border);background:var(--card2);color:var(--text);cursor:pointer;transition:.25s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .provider-btn:hover{border-color:var(--pink);transform:translateY(-2px)}
+  .provider-btn.active{border-color:var(--yellow);background:rgba(255,217,61,.12);box-shadow:0 4px 15px rgba(255,217,61,.25)}
+  .provider-btn .p-icon{font-size:1.5rem;font-weight:900}
+  .provider-btn .p-name{font-size:.78rem;font-weight:900;letter-spacing:.4px}
+  .provider-btn .p-sub{font-size:.58rem;color:var(--muted);font-weight:600}
+
+  .key-input-group{margin-bottom:16px}
+  .key-input-group label{display:block;font-size:.8rem;color:var(--muted);font-weight:700;margin-bottom:8px}
+  .key-input-wrap{position:relative}
+  .key-input-wrap input{width:100%;padding:15px 46px 15px 16px;border-radius:14px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.9rem;outline:none;font-family:'JetBrains Mono',monospace;transition:.2s}
+  .key-input-wrap input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,77,141,.15)}
+  .key-input-wrap input::placeholder{color:#55556a;font-family:'Plus Jakarta Sans',sans-serif}
+  .key-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .key-eye:hover{background:rgba(255,255,255,.12);color:var(--text)}
+  .key-hint{font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.6}
+
+  .save-btn{width:100%;padding:15px 24px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--green),var(--cyan));color:#000;font-weight:900;font-size:.9rem;cursor:pointer;transition:.25s;margin-top:10px}
+  .save-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,214,143,.4)}
+  .api-status{margin-top:16px;padding:13px 16px;border-radius:12px;font-size:.8rem;font-weight:700;display:none}
+  .api-status.show{display:flex}
+  .api-status.ok{background:rgba(0,214,143,.1);border:1px solid rgba(0,214,143,.3);color:var(--green)}
+  .api-status.err{background:rgba(255,92,92,.1);border:1px solid rgba(255,92,92,.3);color:#ff9a9a}
+
+  /* AI CHAT */
+  .ai-chat-page{display:none;animation:fadeIn .35s ease}
+  .ai-chat-page.active{display:block}
+  .ai-chat-header{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--cyan);border-radius:22px;padding:18px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;cursor:pointer;transition:.25s}
+  .ai-chat-header:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(77,208,225,.2)}
+  .ai-chat-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--blue))}
+  .ai-chat-avatar{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--pink),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;position:relative}
+  .ai-chat-avatar .p-role{position:absolute;bottom:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:var(--card);border:2px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:.7rem}
+  .ai-chat-avatar .p-role.owner{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000}
+  .ai-chat-avatar .p-role.admin{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+  .ai-chat-info{flex:1;min-width:0}
+  .ai-chat-name{font-weight:900;font-size:1.05rem;font-style:italic;display:flex;align-items:center;gap:8px}
+  .ai-chat-badge{padding:2px 8px;border-radius:6px;font-size:.6rem;font-weight:900;letter-spacing:.5px;background:var(--cyan);color:#000}
+  .ai-chat-badge.owner{background:var(--yellow);color:#000}
+  .ai-chat-badge.admin{background:var(--blue);color:#fff}
+  .ai-chat-profil{font-size:.7rem;color:var(--muted);font-weight:600;margin-top:2px}
+  .ai-chat-profil strong{color:var(--pink)}
+  .ai-chat-arrow{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1rem;transition:.2s}
+  .ai-chat-header:hover .ai-chat-arrow{color:var(--cyan);background:rgba(77,208,225,.15)}
+  .ai-chat-clear{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08);border:1.5px solid var(--border);color:var(--text);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .ai-messages{min-height:300px;max-height:48vh;overflow-y:auto;padding:6px 2px 10px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:.88rem;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+  .msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--pink),#ff7aa8);color:#fff;border-bottom-right-radius:4px;font-weight:600}
+  .msg.ai{align-self:flex-start;background:var(--card);border:1.5px solid var(--cyan);color:var(--text);border-bottom-left-radius:4px}
+  .msg.ai .ai-label{font-size:.65rem;font-weight:800;color:var(--cyan);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block}
+  .typing-dots{display:inline-flex;gap:4px;align-items:center;height:18px}
+  .typing-dots span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:typing 1.2s ease-in-out infinite}
+  .typing-dots span:nth-child(2){animation-delay:.2s}
+  .typing-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+  .ai-quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .ai-quick-btn{padding:8px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:.75rem;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap}
+  .ai-quick-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .ai-input-row{display:flex;gap:8px;position:sticky;bottom:100px;background:var(--bg);padding:8px 0;z-index:10}
+  .ai-input{flex:1;padding:14px 16px;border-radius:16px;border:2px solid var(--border);background:var(--card);color:var(--text);font-size:.9rem;outline:none}
+  .ai-input:focus{border-color:var(--pink)}
+  .ai-input::placeholder{color:var(--muted)}
+  .ai-send{width:52px;height:52px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900}
+  .ai-send:hover{transform:scale(1.05)}
+  .ai-send:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* MODAL PROFIL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .3s ease}
+  .modal-overlay.show{display:flex}
+  .modal-card{width:100%;max-width:400px;background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--border);border-radius:24px;padding:24px;position:relative;overflow:hidden;animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes modalIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+  .modal-card.owner{border-color:var(--yellow);box-shadow:0 20px 60px rgba(255,217,61,.25)}
+  .modal-card.admin{border-color:var(--cyan);box-shadow:0 20px 60px rgba(77,208,225,.25)}
+  .modal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--blue))}
+  .modal-card.owner::before{background:linear-gradient(90deg,var(--yellow),var(--orange),var(--pink))}
+  .modal-card.admin::before{background:linear-gradient(90deg,var(--blue),var(--cyan),var(--pink))}
+  .modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);color:var(--muted);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+  .modal-close:hover{background:var(--pink);color:#fff;border-color:var(--pink)}
+  .modal-avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;font-size:2.2rem;font-weight:900;font-style:italic;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;position:relative;box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--pink),0 8px 40px rgba(255,77,141,.5)}
+  .modal-avatar.owner{background:linear-gradient(135deg,var(--yellow),var(--orange));box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--yellow),0 8px 40px rgba(255,217,61,.6)}
+  .modal-avatar.admin{background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 0 4px var(--card),0 0 0 6px var(--blue),0 8px 40px rgba(59,130,246,.6)}
+  .modal-avatar .role-logo{position:absolute;bottom:-2px;right:-2px;width:36px;height:36px;border-radius:50%;background:var(--card);border:3px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .modal-avatar.owner .role-logo{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000}
+  .modal-avatar.admin .role-logo{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff}
+  .modal-nick{font-size:1.3rem;font-weight:900;font-style:italic;margin-bottom:8px;text-align:center}
+  .modal-role{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:20px;font-size:.75rem;font-weight:900;letter-spacing:.6px;text-transform:uppercase;margin-bottom:18px}
+  .modal-role.owner{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#000}
+  .modal-role.admin{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#000}
+  .modal-role.user{background:var(--card2);color:var(--muted);border:1px solid var(--border)}
+  .modal-info-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;margin-bottom:8px}
+  .modal-info-label{font-size:.75rem;color:var(--muted);font-weight:700}
+  .modal-info-value{font-size:.82rem;color:var(--text);font-weight:800}
+  .modal-info-value.pink{color:var(--pink)}
+  .modal-info-value.cyan{color:var(--cyan)}
+  .modal-info-value.yellow{color:var(--yellow)}
+  .modal-desc{margin-top:14px;padding:12px 14px;background:rgba(255,77,141,.08);border:1px solid rgba(255,77,141,.25);border-radius:12px;font-size:.75rem;color:var(--pink);font-weight:700;text-align:center;line-height:1.5}
+
+  /* Developer */
+  .dev-card{background:var(--card);border:2px solid var(--border);border-radius:22px;padding:28px 24px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+  .dev-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink),var(--cyan),var(--blue))}
+  .dev-avatar-wrap{position:relative;display:inline-block;margin-bottom:16px}
+  .dev-avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));color:#000;display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:900;font-style:italic;overflow:hidden;position:relative;border:3px solid var(--card);box-shadow:0 0 0 3px var(--pink),0 8px 40px rgba(255,77,141,.5)}
+  .dev-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .verified-badge{position:absolute;bottom:4px;right:4px;width:32px;height:32px;border-radius:50%;background:var(--blue);border:3px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#fff}
+  .dev-name{font-size:1.5rem;font-weight:900;font-style:italic;margin-bottom:6px}
+  .dev-role{color:var(--pink);font-size:.85rem;font-weight:700;margin-bottom:18px;display:inline-block;padding:4px 12px;border-radius:20px;background:rgba(255,77,141,.12);border:1px solid rgba(255,77,141,.3)}
+  .dev-desc{color:var(--muted);font-size:.85rem;line-height:1.7;margin-bottom:18px}
+
+  .social-section{background:var(--card);border:2px solid var(--border);border-radius:22px;padding:22px;margin-bottom:16px}
+  .social-title{font-size:.95rem;font-weight:900;margin-bottom:14px}
+  .social-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:1.5px solid var(--border);background:var(--card2);margin-bottom:12px;text-decoration:none;color:var(--text);transition:.3s}
+  .social-card:hover{transform:translateY(-3px)}
+  .social-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+  .social-card.tiktok .social-icon{background:linear-gradient(135deg,#000,#25f4ee,#fe2c55);color:#fff}
+  .social-card.wa .social-icon{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff}
+  .social-info{flex:1}
+  .social-name{font-weight:800;font-size:.95rem;margin-bottom:2px}
+  .social-card.tiktok .social-name{color:var(--tt)}
+  .social-card.wa .social-name{color:var(--wa)}
+  .social-handle{font-size:.78rem;color:var(--muted);font-weight:600;word-break:break-word}
+  .social-action{padding:8px 14px;border-radius:10px;font-weight:800;font-size:.72rem;text-transform:uppercase}
+  .social-card.tiktok .social-action{background:var(--tt);color:#000}
+  .social-card.wa .social-action{background:var(--wa);color:#fff}
+
+  .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sidebar-overlay.show{opacity:1;pointer-events:auto}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:290px;max-width:85vw;background:var(--bg2);border-right:2px solid var(--border);z-index:201;transform:translateX(-100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:4px 0 30px rgba(0,0,0,.5)}
+  .sidebar.show{transform:translateX(0)}
+  .sidebar-head{padding:20px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .sidebar-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.1rem;font-style:italic}
+  .sidebar-brand-logo{width:36px;height:36px;border-radius:10px;background:var(--yellow);color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;overflow:hidden}
+  .sidebar-brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .sidebar-brand span{color:var(--pink)}
+  .sidebar-close{width:36px;height:36px;border-radius:10px;background:var(--card);border:1.5px solid var(--border);color:var(--text);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .sidebar-close:hover{background:var(--pink);border-color:var(--pink)}
+  .sidebar-body{flex:1;overflow-y:auto;padding:14px 12px}
+  .sidebar-section-label{font-size:.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;padding:10px 10px 6px}
+  .sidebar-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;text-decoration:none;color:var(--text);font-size:.88rem;font-weight:700;cursor:pointer;transition:.2s;margin-bottom:4px;border:none;background:none;width:100%;text-align:left}
+  .sidebar-item:hover{background:var(--card);transform:translateX(3px)}
+  .sidebar-item.active{background:rgba(255,77,141,.15);color:var(--pink)}
+  .sidebar-item .ico{width:34px;height:34px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .sidebar-item.active .ico{background:rgba(255,77,141,.25)}
+  .sidebar-item .arrow{margin-left:auto;color:var(--muted);font-size:.85rem}
+  .sidebar-foot{padding:14px 20px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);text-align:center}
+  .sidebar-foot strong{color:var(--yellow)}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:12px 20px 14px;z-index:100}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;cursor:pointer;color:var(--muted);transition:all .25s;border-radius:16px;user-select:none;max-width:160px}
+  .nav-item svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:all .25s}
+  .nav-item .label{font-size:.68rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+  .nav-item.active{background:var(--pink);color:#fff;padding:10px 16px;box-shadow:0 4px 0 #000,0 8px 16px rgba(0,0,0,.6);transform:translateY(-3px)}
+  .nav-item.active svg{stroke:#fff;transform:scale(1.05)}
+  .nav-item.active .label{color:#fff}
+
+  .toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-30px);background:var(--card);border:2px solid var(--pink);padding:12px 22px;border-radius:14px;font-size:.85rem;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:all .35s;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:480px){
+    .hero-title{font-size:1.5rem}
+    .tool-card-head{flex-wrap:wrap}
+    .install-btn{padding:8px 16px;font-size:.75rem}
+    .tool-icon-big{width:56px;height:56px;font-size:1.7rem}
+    .bottom-nav{padding:10px 12px 12px}
+    .nav-item svg{width:24px;height:24px}
+    .nav-item.active{padding:8px 14px}
+    .nav-item .label{font-size:.62rem}
+    .user-chip-info{display:none}
+    .provider-select{gap:6px}
+    .provider-btn{padding:12px 4px}
+    .provider-btn .p-name{font-size:.68rem}
+    .profile-avatar-big{width:85px;height:85px;font-size:2rem}
+    .profile-avatar-big .role-logo{width:32px;height:32px;font-size:.95rem}
+    .countdown-grid{gap:6px}
+    .cd-num{font-size:1.15rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">X</div>
+    <div class="login-title">XERA<span>XPLOIT</span></div>
+    <div class="login-sub">Masukkan nickname kamu untuk mulai.</div>
+    <div class="login-input-wrap">
+      <input id="loginNick" placeholder="Masukkan nickname..." maxlength="20" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">🚀 Masuk</button>
+    <div class="login-status" id="loginStatus"></div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" onclick="openSidebar()">
+      <svg viewBox="0 0 24 24">
+        <line x1="5" y1="7" x2="19" y2="7"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+        <line x1="5" y1="17" x2="19" y2="17"/>
+      </svg>
+    </button>
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo">X</div>
+      <span class="brand-name">XERA<span>XPLOIT</span></span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="user-chip" onclick="openProfileControl()">
+      <div class="user-chip-avatar" id="userAvatar">?</div>
+      <div class="user-chip-info">
+        <div class="user-chip-nick" id="userNick">Guest</div>
+        <div class="user-chip-role" id="userRole">USER</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- EXPLORE -->
+  <div class="page active" id="page-explore">
+    <h1 class="hero-title">Tools, APK & web <span class="italic">pilihan.</span></h1>
+    <div class="stats-row">
+      <div class="stat-pill"><span class="icon">📦</span> <span id="statTools">3</span> tools</div>
+    </div>
+    <div class="search-row">
+      <div class="search-box">
+        <span class="icon">🔍</span>
+        <input id="searchInput" placeholder="Cari tools..." oninput="filterTools(this.value)">
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip active" data-filter="all">Semua <span id="countAll">3</span></button>
+      <button class="chip" data-filter="apk">APK <span id="countApk">3</span></button>
+      <button class="chip" data-filter="web">WEB <span id="countWeb">0</span></button>
+    </div>
+    <div class="section-header">
+      <h2>Semua tools</h2>
+      <span class="count" id="sectionCount">3 item</span>
+    </div>
+    <div id="toolsList"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="page" id="page-profile">
+    <div class="profile-hero" id="profileHero">
+      <div class="profile-avatar-big" id="profileAvatar" onclick="openProfileControl()">
+        ?
+        <div class="role-logo" id="profileRoleLogo" style="display:none"></div>
+      </div>
+      <div class="profile-nick" id="profileNick">Guest</div>
+      <div class="profile-role-pill user" id="profileRole">USER</div>
+      <div class="profile-since" id="profileSince"></div>
+    </div>
+  </div>
+
+  <!-- LOCKED: AI COMING SOON (Kamis, 24 Desember 2026) -->
+  <div class="locked-page" id="page-lock">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">AI <span>Coming Soon</span></div>
+      <div class="lock-desc">
+        Fitur AI akan dibuka pada:<br>
+        <strong style="color:var(--pink)">Kamis, 24 Desember 2026</strong>
+      </div>
+      <div class="lock-date-badge">
+        <span class="icon">📅</span>
+        Kamis, 24 Desember
+      </div>
+      <div class="lock-date-sub">Hitung mundur di bawah 👇</div>
+
+      <div class="countdown-box">
+        <div class="countdown-label">⏳ Dibuka dalam</div>
+        <div class="countdown-grid">
+          <div class="cd-item"><div class="cd-num" id="cdDay">0</div><div class="cd-label">Hari</div></div>
+          <div class="cd-item"><div class="cd-num" id="cdHour">0</div><div class="cd-label">Jam</div></div>
+          <div class="cd-item"><div class="cd-num" id="cdMin">0</div><div class="cd-label">Menit</div></div>
+          <div class="cd-item"><div class="cd-num" id="cdSec">0</div><div class="cd-label">Detik</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API FORM — NETRAL -->
+  <div class="api-form-page" id="page-apiform">
+    <div class="api-form">
+      <h3>🔑 Masukkan API Key</h3>
+      <div class="sub">Pilih salah satu opsi di bawah, tempel API Key kamu, lalu klik Simpan. Setelah tersimpan, kamu langsung bisa masuk ke AI Chat.</div>
+
+      <div class="provider-select" id="providerSelect">
+        <button class="provider-btn active" data-provider="openrouter" onclick="selectProvider('openrouter')">
+          <div class="p-icon" style="color:var(--purple)">◐</div>
+          <div class="p-name">Opsi 1</div>
+          <div class="p-sub">Tipe A</div>
+        </button>
+        <button class="provider-btn" data-provider="openai" onclick="selectProvider('openai')">
+          <div class="p-icon" style="color:var(--green)">◑</div>
+          <div class="p-name">Opsi 2</div>
+          <div class="p-sub">Tipe B</div>
+        </button>
+        <button class="provider-btn" data-provider="easydown" onclick="selectProvider('easydown')">
+          <div class="p-icon" style="color:var(--cyan)">◒</div>
+          <div class="p-name">Opsi 3</div>
+          <div class="p-sub">Tipe C</div>
+        </button>
+      </div>
+
+      <div class="key-input-group">
+        <label>API Key</label>
+        <div class="key-input-wrap">
+          <input type="password" id="userApiKey" placeholder="Tempel API Key di sini..." autocomplete="off">
+          <button class="key-eye" onclick="toggleEye('userApiKey', this)">👁️</button>
+        </div>
+        <div class="key-hint">🔒 Key hanya disimpan di browser kamu (localStorage), tidak dikirim ke server.</div>
+      </div>
+
+      <button class="save-btn" onclick="saveApiKey()">💾 Simpan & Masuk AI</button>
+      <div class="api-status" id="apiKeyStatus"></div>
+    </div>
+  </div>
+
+  <!-- AI CHAT -->
+  <div class="ai-chat-page" id="page-aichat">
+    <div class="ai-chat-header" onclick="openProfileControl()">
+      <div class="ai-chat-avatar" id="aiChatAvatar">
+        🤖
+        <div class="p-role" id="aiChatRoleLogo" style="display:none"></div>
+      </div>
+      <div class="ai-chat-info">
+        <div class="ai-chat-name">Xerax AI <span class="ai-chat-badge" id="aiBadge">USER</span></div>
+        <div class="ai-chat-profil" id="aiChatProfil">Online — siap bantu</div>
+      </div>
+      <div class="ai-chat-arrow">›</div>
+    </div>
+
+    <div class="ai-quick" id="aiQuick">
+      <button class="ai-quick-btn" onclick="quickAsk('Halo, siapa kamu?')">👋 Perkenalan</button>
+      <button class="ai-quick-btn" onclick="quickAsk('Jelaskan tentang XeraxStudio')">📱 XeraxStudio</button>
+      <button class="ai-quick-btn" onclick="quickAsk('Cara download APK di MediaFire')">⬇️ Cara download</button>
+      <button class="ai-quick-btn" onclick="quickAsk('Buatkan kode HTML sederhana')">💻 Kode HTML</button>
+    </div>
+
+    <div class="ai-messages" id="aiMessages">
+      <div class="msg ai">
+        <span class="ai-label">Xerax AI</span>
+        Halo! 👋 Tanya apa saja ya!
+      </div>
+    </div>
+
+    <div class="ai-input-row">
+      <input class="ai-input" id="aiInput" placeholder="Tanya sesuatu..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="ai-send" id="aiSend" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- DEVELOPER -->
+  <div class="page" id="page-dev">
+    <div class="dev-card">
+      <div class="dev-avatar-wrap">
+        <div class="dev-avatar" id="devAvatar">X</div>
+        <div class="verified-badge">✓</div>
+      </div>
+      <div class="dev-name">Xeraxploit</div>
+      <div class="dev-role">Developer & Creator</div>
+      <div class="dev-desc">Kreator di balik XeraxStudio dan tools pilihan lainnya.</div>
+    </div>
+    <div class="social-section">
+      <div class="social-title">📢 Saluran & Kontak</div>
+      <a class="social-card wa" href="https://whatsapp.com/channel/0029VbDFwEl72WU3Wp5nMP1c" target="_blank">
+        <div class="social-icon">📢</div>
+        <div class="social-info">
+          <div class="social-name">Saluran WhatsApp</div>
+          <div class="social-handle">Ikuti channel WA resmi</div>
+        </div>
+        <div class="social-action">Ikuti</div>
+      </a>
+      <a class="social-card tiktok" href="https://www.tiktok.com/@xera_official1" target="_blank">
+        <div class="social-icon">🎵</div>
+        <div class="social-info">
+          <div class="social-name">TikTok</div>
+          <div class="social-handle">@xera_official1</div>
+        </div>
+        <div class="social-action">Ikuti</div>
+      </a>
+      <a class="social-card wa" href="https://wa.me/62895393076831" target="_blank">
+        <div class="social-icon">💬</div>
+        <div class="social-info">
+          <div class="social-name">Nomor WhatsApp</div>
+          <div class="social-handle">+62 895-3930-76831</div>
+        </div>
+        <div class="social-action">Chat</div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL PROFIL CONTROL -->
+<div class="modal-overlay" id="profileModal" onclick="if(event.target===this) closeProfileControl()">
+  <div class="modal-card" id="profileModalCard">
+    <button class="modal-close" onclick="closeProfileControl()">✕</button>
+
+    <div class="modal-avatar" id="modalAvatar">
+      ?
+      <div class="role-logo" id="modalRoleLogo" style="display:none"></div>
+    </div>
+    <div class="modal-nick" id="modalNick">Guest</div>
+    <div class="modal-role user" id="modalRole">USER</div>
+
+    <div class="modal-info-row">
+      <div class="modal-info-label">Nickname</div>
+      <div class="modal-info-value pink" id="modalNick2">-</div>
+    </div>
+    <div class="modal-info-row">
+      <div class="modal-info-label">Role</div>
+      <div class="modal-info-value cyan" id="modalRole2">-</div>
+    </div>
+    <div class="modal-info-row">
+      <div class="modal-info-label">Status</div>
+      <div class="modal-info-value yellow" id="modalStatus">-</div>
+    </div>
+    <div class="modal-info-row">
+      <div class="modal-info-label">API Key</div>
+      <div class="modal-info-value" id="modalApiKey">-</div>
+    </div>
+
+    <div class="modal-desc" id="modalDesc"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" data-page="explore">
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="currentColor"/>
+    </svg>
+    <span class="label">Explore</span>
+  </div>
+  <div class="nav-item" data-page="ai">
+    <svg viewBox="0 0 24 24">
+      <rect x="3" y="8" width="18" height="12" rx="3"/>
+      <circle cx="9" cy="14" r="1.5" fill="currentColor"/>
+      <circle cx="15" cy="14" r="1.5" fill="currentColor"/>
+      <path d="M12 8V4"/>
+    </svg>
+    <span class="label">AI</span>
+  </div>
+  <div class="nav-item" data-page="dev">
+    <svg viewBox="0 0 24 24">
+      <polyline points="16 18 22 12 16 6"/>
+      <polyline points="8 6 2 12 8 18"/>
+    </svg>
+    <span class="label">Developer</span>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-logo" id="sideLogo">X</div>
+      <span>XERA<span>XPLOIT</span></span>
+    </div>
+    <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+  </div>
+  <div class="sidebar-body">
+    <div class="sidebar-section-label">Menu</div>
+    <button class="sidebar-item active" onclick="goToPage('explore'); closeSidebar();">
+      <div class="ico">🧭</div><span>Explore</span><span class="arrow">→</span>
+    </button>
+    <button class="sidebar-item" onclick="goToPage('profile'); closeSidebar();">
+      <div class="ico">👤</div><span>Profile</span><span class="arrow">→</span>
+    </button>
+    <button class="sidebar-item" onclick="goToPage('ai'); closeSidebar();">
+      <div class="ico">🤖</div><span>Xerax AI</span><span class="arrow">→</span>
+    </button>
+    <button class="sidebar-item" onclick="goToPage('dev'); closeSidebar();">
+      <div class="ico">💻</div><span>Developer</span><span class="arrow">→</span>
+    </button>
+    <div class="sidebar-section-label">Akun</div>
+    <button class="sidebar-item" onclick="logout(); closeSidebar();">
+      <div class="ico">🚪</div><span>Logout</span><span class="arrow">→</span>
+    </button>
+  </div>
+  <div class="sidebar-foot">
+    <strong>XERAXPLOIT</strong> · User<br>© 2026
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const IMG = {
+  avatar: "https://i.ibb.co.com/HfKq6fJk/IMG-20261219-WA0014.jpg",
+  apk: "https://i.ibb.co.com/HfKq6fJk/IMG-20261219-WA0014.jpg"
+};
+
+const USERS_KEY = 'xerax_users';
+const CURRENT_KEY = 'xerax_current';
+const PROVIDER_KEY = 'xerax_api_provider';
+const API_KEY_STORE = 'xerax_api_key';
+
+const AI_UNLOCK_USER = new Date('2026-12-24T00:00:00');
+
+const ROLES = { user: { label: 'USER' }, admin: { label: 'ADMIN' }, owner: { label: 'OWNER' } };
+
+const PROVIDERS = {
+  openrouter: { endpoint: 'https://openrouter.ai/api/v1/chat/completions', model: 'openai/gpt-4o-mini' },
+  openai: { endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+  easydown: { endpoint: null, model: null }
+};
+
+const TOOLS = [
+  { id: 3, name: "XeraxStudio v7.0.0.0", author: "Xeraxploit", size: "APK", type: "APK", isNew: true, icon: "X", imgUrl: IMG.apk, downloadUrl: "https://www.mediafire.com/file/naqhiqj52qa5tnd/XeraxStudio-v7.0.0.0.apk/file" },
+  { id: 2, name: "XeraxStudio v6.1.0.0", author: "Xeraxploit", size: "APK", type: "APK", isNew: false, icon: "X", imgUrl: IMG.apk, downloadUrl: "https://www.mediafire.com/file/9f0qz3urc0q8tjl/XeraxStudio-v6.1.0.0.apk/file" },
+  { id: 1, name: "XeraxStudio v5.0.0.0", author: "Xeraxploit", size: "APK", type: "APK", isNew: false, icon: "X", imgUrl: IMG.apk, downloadUrl: "https://www.mediafire.com/file/tmqrlrk7cel7hkl/XeraxStudio-v5.0.0.0.apk/file" }
+];
+
+const $ = id => document.getElementById(id);
+let currentFilter = 'all';
+let chatHistory = [];
+let selectedProvider = 'openrouter';
+let countdownTimer = null;
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+  catch { return []; }
+}
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+function getUserByNick(nick) {
+  return getUsers().find(u => u.nick.toLowerCase() === nick.toLowerCase());
+}
+function getUserRole(nick) {
+  const u = getUserByNick(nick);
+  return u ? u.role : 'user';
+}
+
+function doLogin() {
+  const nick = $('loginNick').value.trim();
+  const status = $('loginStatus');
+  if (!nick) { status.textContent = '❌ Masukkan nickname'; status.className = 'login-status err'; return; }
+  if (nick.length < 3) { status.textContent = '⚠️ Minimal 3 karakter'; status.className = 'login-status err'; return; }
+  if (nick.length > 20) { status.textContent = '⚠️ Maksimal 20 karakter'; status.className = 'login-status err'; return; }
+
+  let users = getUsers();
+  let user = getUserByNick(nick);
+  if (!user) {
+    users.push({ nick, role: 'user', createdAt: Date.now() });
+    saveUsers(users);
+    user = { nick, role: 'user' };
+    status.textContent = `✅ Daftar sebagai "${nick}" — role: USER`;
+    status.className = 'login-status ok';
+  } else {
+    status.textContent = `✅ Selamat datang, "${user.nick}" — role: ${user.role.toUpperCase()}`;
+    status.className = 'login-status ok';
+  }
+  localStorage.setItem(CURRENT_KEY, nick);
+  setTimeout(() => {
+    $('loginScreen').classList.add('hidden');
+    refreshUI();
+    goToPage('explore');
+  }, 700);
+}
+
+function logout() {
+  localStorage.removeItem(CURRENT_KEY);
+  $('loginScreen').classList.remove('hidden');
+  $('loginNick').value = '';
+  $('loginStatus').textContent = '';
+  $('loginStatus').className = 'login-status';
+  refreshUI();
+}
+
+function getRoleLogo(role) {
+  if (role === 'owner') return '👑';
+  if (role === 'admin') return '🛡️';
+  return '';
+}
+
+function refreshUI() {
+  const nick = localStorage.getItem(CURRENT_KEY) || '';
+  const role = nick ? getUserRole(nick) : 'user';
+  const user = nick ? getUserByNick(nick) : null;
+
+  $('userNick').textContent = nick || 'Guest';
+  $('userRole').textContent = role.toUpperCase();
+  $('userRole').className = 'user-chip-role ' + role;
+  $('userAvatar').className = 'user-chip-avatar ' + role;
+
+  const avatarChar = nick ? nick.charAt(0).toUpperCase() : '?';
+  $('userAvatar').innerHTML = avatarChar;
+  if (role === 'owner' || role === 'admin') {
+    const roleMini = document.createElement('div');
+    roleMini.className = 'role-mini';
+    roleMini.textContent = getRoleLogo(role);
+    $('userAvatar').appendChild(roleMini);
+  }
+
+  $('profileNick').textContent = nick || 'Guest';
+  $('profileRole').textContent = role.toUpperCase();
+  $('profileRole').className = 'profile-role-pill ' + role;
+  $('profileHero').className = 'profile-hero ' + role;
+  $('profileAvatar').className = 'profile-avatar-big ' + role;
+  $('profileAvatar').innerHTML = avatarChar;
+  if (role === 'owner' || role === 'admin') {
+    const rl = document.createElement('div');
+    rl.className = 'role-logo';
+    rl.textContent = getRoleLogo(role);
+    $('profileAvatar').appendChild(rl);
+  }
+
+  if (user && user.createdAt) {
+    const d = new Date(user.createdAt);
+    const tgl = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('profileSince').textContent = `Member sejak ${tgl}`;
+  } else {
+    $('profileSince').textContent = '';
+  }
+
+  const aiBadge = $('aiBadge');
+  if (aiBadge) {
+    aiBadge.textContent = role.toUpperCase();
+    aiBadge.className = 'ai-chat-badge ' + role;
+  }
+  const aiChatAvatar = $('aiChatAvatar');
+  if (aiChatAvatar) {
+    aiChatAvatar.innerHTML = '🤖';
+    if (role === 'owner' || role === 'admin') {
+      const pRole = document.createElement('div');
+      pRole.className = 'p-role ' + role;
+      pRole.textContent = getRoleLogo(role);
+      aiChatAvatar.appendChild(pRole);
+    }
+  }
+  const profilEl = $('aiChatProfil');
+  if (profilEl) profilEl.innerHTML = `Online — <strong>${role.toUpperCase()}</strong>`;
+}
+
+/* MODAL PROFIL CONTROL */
+function openProfileControl() {
+  const nick = localStorage.getItem(CURRENT_KEY) || 'Guest';
+  const role = nick ? getUserRole(nick) : 'user';
+  const apiKey = localStorage.getItem(API_KEY_STORE);
+
+  $('profileModalCard').className = 'modal-card ' + role;
+  const avatarChar = nick ? nick.charAt(0).toUpperCase() : '?';
+  $('modalAvatar').className = 'modal-avatar ' + role;
+  $('modalAvatar').innerHTML = avatarChar;
+  if (role === 'owner' || role === 'admin') {
+    const rl = document.createElement('div');
+    rl.className = 'role-logo';
+    rl.textContent = getRoleLogo(role);
+    $('modalAvatar').appendChild(rl);
+  }
+
+  $('modalNick').textContent = nick;
+  $('modalRole').textContent = role.toUpperCase();
+  $('modalRole').className = 'modal-role ' + role;
+  $('modalNick2').textContent = nick;
+  $('modalRole2').textContent = role.toUpperCase();
+  $('modalStatus').textContent = role === 'user' ? 'User Biasa' : role === 'admin' ? 'Admin' : 'Owner';
+
+  if (apiKey) {
+    $('modalApiKey').textContent = '✅ Tersimpan';
+    $('modalApiKey').style.color = 'var(--green)';
+  } else {
+    $('modalApiKey').textContent = '❌ Belum diisi';
+    $('modalApiKey').style.color = '#ff9a9a';
+  }
+
+  const descEl = $('modalDesc');
+  if (role === 'owner') descEl.textContent = '👑 Kamu adalah Owner — punya akses penuh ke semua fitur.';
+  else if (role === 'admin') descEl.textContent = '🛡️ Kamu adalah Admin — bisa akses AI & tools.';
+  else descEl.textContent = '🔒 Status: User Biasa — Fitur AI akan terbuka 24 Desember 2026.';
+
+  $('profileModal').classList.add('show');
+}
+
+function closeProfileControl() { $('profileModal').classList.remove('show'); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeSidebar(); closeProfileControl(); }
+});
+
+function openSidebar() {
+  $('sidebar').classList.add('show');
+  $('sidebarOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  $('sidebar').classList.remove('show');
+  $('sidebarOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function goToPage(page) {
+  if (page === 'ai') {
+    const nick = localStorage.getItem(CURRENT_KEY) || '';
+    const role = nick ? getUserRole(nick) : 'user';
+
+    if (role === 'user') {
+      if (new Date().getTime() >= AI_UNLOCK_USER.getTime()) {
+        const savedKey = localStorage.getItem(API_KEY_STORE);
+        page = savedKey ? 'aichat' : 'apiform';
+      } else {
+        page = 'lock';
+      }
+    } else {
+      const savedKey = localStorage.getItem(API_KEY_STORE);
+      page = savedKey ? 'aichat' : 'apiform';
+    }
+  }
+  document.querySelectorAll('.page, .ai-chat-page, .api-form-page, .locked-page').forEach(p => p.classList.remove('active'));
+  const target = $('page-' + page);
+  if (target) target.classList.add('active');
+
+  const navPage = (page === 'aichat' || page === 'apiform' || page === 'lock') ? 'ai' : page;
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', i.dataset.page === navPage));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (page === 'apiform') {
+    const savedKey = localStorage.getItem(API_KEY_STORE);
+    const savedProvider = localStorage.getItem(PROVIDER_KEY) || 'openrouter';
+    if (savedKey) $('userApiKey').value = savedKey;
+    selectProvider(savedProvider);
+  }
+  if (page === 'profile') refreshUI();
+  if (page === 'lock') startCountdown();
+  else stopCountdown();
+}
+
+/* COUNTDOWN */
+function startCountdown() {
+  if (countdownTimer) clearInterval(countdownTimer);
+  updateCountdown();
+  countdownTimer = setInterval(updateCountdown, 1000);
+}
+function stopCountdown() {
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+}
+function updateCountdown() {
+  const diff = AI_UNLOCK_USER.getTime() - new Date().getTime();
+  if (diff <= 0) { stopCountdown(); goToPage('ai'); return; }
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  $('cdDay').textContent = days;
+  $('cdHour').textContent = String(hours).padStart(2, '0');
+  $('cdMin').textContent = String(mins).padStart(2, '0');
+  $('cdSec').textContent = String(secs).padStart(2, '0');
+}
+
+function selectProvider(provider) {
+  selectedProvider = provider;
+  document.querySelectorAll('.provider-btn').forEach(b => b.classList.toggle('active', b.dataset.provider === provider));
+}
+function toggleEye(inputId, btn) {
+  const inp = $(inputId);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁️'; }
+}
+function saveApiKey() {
+  const key = $('userApiKey').value.trim();
+  if (!key) { showStatus('❌ Masukkan API Key dulu', 'err'); return; }
+  if (key.length < 10) { showStatus('⚠️ API Key terlalu pendek', 'err'); return; }
+  localStorage.setItem(API_KEY_STORE, key);
+  localStorage.setItem(PROVIDER_KEY, selectedProvider);
+  showStatus('✅ API Key berhasil disimpan! Mengarahkan ke AI Chat...', 'ok');
+  toast('API Key tersimpan!');
+  setTimeout(() => { goToPage('aichat'); }, 900);
+}
+function showStatus(msg, type) {
+  const el = $('apiKeyStatus');
+  el.textContent = msg;
+  el.className = 'api-status show ' + type;
+}
+
+function render() {
+  let list = [...TOOLS];
+  if (currentFilter === 'apk') list = list.filter(t => t.type === 'APK');
+  else if (currentFilter === 'web') list = list.filter(t => t.type === 'WEB');
+  const q = $('searchInput').value.toLowerCase().trim();
+  if (q) list = list.filter(t => t.name.toLowerCase().includes(q) || t.author.toLowerCase().includes(q));
+  list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+  $('countAll').textContent = TOOLS.length;
+  $('countApk').textContent = TOOLS.filter(t => t.type === 'APK').length;
+  $('countWeb').textContent = TOOLS.filter(t => t.type === 'WEB').length;
+  $('statTools').textContent = TOOLS.length;
+  $('sectionCount').textContent = list.length + ' item';
+  const container = $('toolsList');
+  if (list.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);font-size:.9rem">Tidak ada tools ditemukan</div>`;
+    return;
+  }
+  container.innerHTML = list.map(tool => `
+    <div class="tool-card">
+      <div class="tool-card-head">
+        <div class="tool-icon-big">
+          <img src="${tool.imgUrl}" alt="${tool.name}" onerror="this.remove();this.parentElement.textContent='X'">
+        </div>
+        <div class="tool-card-info">
+          <div class="tool-card-title">${tool.name}</div>
+          <div class="tool-card-author">${tool.author}</div>
+          <div class="tool-card-meta">
+            ${tool.isNew ? '<span style="color:var(--green);font-weight:800">Baru</span>' : ''}
+            ${tool.isNew ? '<span class="dot"></span>' : ''}
+            <span>${tool.size}</span><span class="dot"></span><span>${tool.type}</span>
+          </div>
+        </div>
+        <a class="install-btn" href="${tool.downloadUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation(); toast('Membuka ${tool.name}...')">INSTALL</a>
+      </div>
+    </div>
+  `).join('');
+}
+function filterTools() { render(); }
+
+function initImages() {
+  const targets = [$('brandLogo'), $('devAvatar'), $('sideLogo')];
+  targets.forEach(el => {
+    if (!el) return;
+    const img = document.createElement('img');
+    img.src = IMG.avatar; img.alt = 'Xeraxploit';
+    img.onerror = () => { el.textContent = 'X'; };
+    img.onload = () => { el.innerHTML = ''; el.appendChild(img); };
+    el.innerHTML = ''; el.appendChild(img);
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function addMessage(text, who, isTyping = false) {
+  const box = $('aiMessages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  if (who === 'ai') {
+    if (isTyping) div.innerHTML = `<span class="ai-label">Xerax AI</span><span class="typing-dots"><span></span><span></span><span></span></span>`;
+    else div.innerHTML = `<span class="ai-label">Xerax AI</span>${escapeHtml(text)}`;
+  } else div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function askAI(prompt) {
+  chatHistory.push({ role: 'user', content: prompt });
+  const messages = [
+    { role: 'system', content: 'Kamu adalah Xerax AI, asisten AI ramah dan pintar di website XERAXPLOIT. Jawab singkat, jelas, membantu dalam Bahasa Indonesia.' },
+    ...chatHistory.slice(-10)
+  ];
+  const typingEl = addMessage('', 'ai', true);
+  $('aiSend').disabled = true;
+  $('aiInput').disabled = true;
+  try {
+    const provider = localStorage.getItem(PROVIDER_KEY) || 'openrouter';
+    const apiKey = localStorage.getItem(API_KEY_STORE);
+    const p = PROVIDERS[provider];
+    if (!apiKey) throw new Error('API Key belum disimpan');
+    if (!p.endpoint) throw new Error('Opsi ini belum support chat AI');
+    const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` };
+    if (provider === 'openrouter') {
+      headers['HTTP-Referer'] = window.location.origin;
+      headers['X-Title'] = 'XERAXPLOIT AI';
+    }
+    const res = await fetch(p.endpoint, {
+      method: 'POST', headers,
+      body: JSON.stringify({ model: p.model, messages, temperature: 0.7, max_tokens: 1000 })
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Error ${res.status}: ${errText.slice(0, 150)}`);
+    }
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || 'Maaf, tidak ada jawaban.';
+    typingEl.remove();
+    addMessage(reply, 'ai');
+    chatHistory.push({ role: 'assistant', content: reply });
+    toast('Dijawab!');
+  } catch (e) {
+    typingEl.remove();
+    addMessage(`⚠️ Gagal dapat jawaban.\n\nError: ${e.message}`, 'ai');
+    toast('AI error');
+  } finally {
+    $('aiSend').disabled = false;
+    $('aiInput').disabled = false;
+    $('aiInput').focus();
+  }
+}
+
+function sendMessage() {
+  const input = $('aiInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage(text, 'user');
+  input.value = '';
+  askAI(text);
+}
+function quickAsk(prompt) { addMessage(prompt, 'user'); askAI(prompt); }
+function clearChat() {
+  chatHistory = [];
+  $('aiMessages').innerHTML = `<div class="msg ai"><span class="ai-label">Xerax AI</span>Halo! 👋 Tanya apa saja ya!</div>`;
+  toast('Chat direset');
+}
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    render();
+  };
+});
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.onclick = () => goToPage(item.dataset.page);
+});
+
+initImages();
+render();
+selectProvider('openrouter');
+refreshUI();
+
+if (!localStorage.getItem(CURRENT_KEY)) {
+  $('loginScreen').classList.remove('hidden');
+} else {
+  $('loginScreen').classList.add('hidden');
+  refreshUI();
+}
+</script>
+</body>
+</html>
